@@ -1,9 +1,9 @@
 spring:
   datasource:
-    url: jdbc:h2:tcp://localhost/~/datajpa
+    url: jdbc:p6spy:h2:tcp://localhost/~/datajpa
     username: sa
     password:
-    driver-class-name: org.h2.Driver
+    driver-class-name: com.p6spy.engine.spy.P6SpyDriver
   jpa:
     hibernate:
       ddl-auto: create
@@ -11,6 +11,7 @@ spring:
       hibernate:
         show_sql: true
         format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
   data:
     web:
       pageable:
