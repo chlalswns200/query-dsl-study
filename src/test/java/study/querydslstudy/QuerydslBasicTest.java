@@ -14,8 +14,11 @@ import study.querydslstudy.entity.Member;
 import study.querydslstudy.entity.QMember;
 import study.querydslstudy.entity.Team;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
+import static study.querydslstudy.entity.QMember.member;
 
 @SpringBootTest
 @Transactional
@@ -24,8 +27,11 @@ public class QuerydslBasicTest {
     @PersistenceContext
     EntityManager entityManager;
 
+    JPAQueryFactory jpaQueryFactory;
+
     @BeforeEach
     public void before() {
+        jpaQueryFactory = new JPAQueryFactory(entityManager);
         Team teamA = new Team("teamA");
         Team teamB = new Team("teamB");
 
@@ -57,7 +63,6 @@ public class QuerydslBasicTest {
 
     @Test
     public void startQuerydsl() {
-        JPAQueryFactory jpaQueryFactory = new JPAQueryFactory(entityManager);
         QMember m = new QMember("m");
 
         Member findMember = jpaQueryFactory.select(m)
@@ -65,5 +70,36 @@ public class QuerydslBasicTest {
                 .where(m.username.eq("member1")) // 파라미터 바인딩
                 .fetchOne();
         assertThat(findMember.getUsername()).isEqualTo("member1");
+    }
+
+    @Test
+    public void search() {
+        Member member1 = jpaQueryFactory
+                .selectFrom(member)
+                .where(member.username.eq("member1")
+                        .and(member.age.eq(10)))
+                .fetchOne();
+        assertThat(member1.getUsername()).isEqualTo("member1");
+    }
+
+    @Test
+    public void sort() {
+        entityManager.persist(new Member(null, 100));
+        entityManager.persist(new Member("member5", 100));
+        entityManager.persist(new Member("member6", 100));
+
+        List<Member> fetch = jpaQueryFactory
+                .selectFrom(member)
+                .where(member.age.eq(100))
+                .orderBy(member.age.desc(), member.username.asc().nullsLast())
+                .fetch();
+
+        Member member1 = fetch.get(0);
+        Member member2 = fetch.get(1);
+        Member memberNull = fetch.get(2);
+
+        assertThat(member1.getUsername()).isEqualTo("member5");
+        assertThat(member2.getUsername()).isEqualTo("member6");
+        assertThat(memberNull.getUsername()).isEqualTo(null);
     }
 }
