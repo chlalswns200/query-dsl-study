@@ -205,6 +205,23 @@ public class QuerydslBasicTest {
         }
     }
 
+    @Test
+    public void join_on_no_relation() throws Exception {
+        entityManager.persist(new Member("teamA"));
+        entityManager.persist(new Member("teamB"));
+
+        List<Tuple> fetch = jpaQueryFactory
+                .select(member, team)
+                .from(member)
+                .leftJoin(team).on(team.name.eq(member.username))
+                .fetch();
+
+        for (Tuple tuple : fetch) {
+            System.out.println("tuple = " + tuple);
+        }
+        assertThat(fetch.size()).isEqualTo(6);
+    }
+
 
 
 }
