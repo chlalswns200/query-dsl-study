@@ -222,6 +222,18 @@ public class QuerydslBasicTest {
         assertThat(fetch.size()).isEqualTo(6);
     }
 
+    @Test
+    public void fetchJoinUse() throws Exception{
+
+        List<Tuple> fetch = jpaQueryFactory
+                .select(member, team)
+                .from(member)
+                .join(member.team).fetchJoin()
+                .fetch();
+
+        System.out.println("fetch = " + fetch);
+    }
+
 
 
 }
