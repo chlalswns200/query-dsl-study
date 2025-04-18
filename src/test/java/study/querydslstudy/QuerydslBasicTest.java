@@ -158,7 +158,53 @@ public class QuerydslBasicTest {
 
         assertThat(resultB.get(team.name)).isEqualTo("teamB");
         assertThat(resultB.get(member.age.avg())).isEqualTo(35);
-
     }
+
+    @Test
+    public void join() throws Exception {
+        List<Member> teamA = jpaQueryFactory
+                .selectFrom(member)
+                .join(member.team, team)
+                .where(team.name.eq("teamA"))
+                .fetch();
+
+        assertThat(teamA.size()).isEqualTo(2);
+        assertThat(teamA)
+                .extracting("username")
+                .containsExactly("member1", "member2");
+    }
+
+    @Test
+    public void theta_join() throws Exception {
+        entityManager.persist(new Member("teamA"));
+        entityManager.persist(new Member("teamB"));
+
+        List<Member> result = jpaQueryFactory
+                .select(member)
+                .from(member, team)
+                .where(member.username.eq(team.name))
+                .fetch();
+
+        assertThat(result)
+                .extracting("username")
+                .containsExactly("teamA", "teamB");
+    }
+
+    @Test
+    public void join_on_filtering() throws Exception {
+
+        List<Tuple> teamA1 = jpaQueryFactory
+                .select(member, team)
+                .from(member)
+                .leftJoin(member.team, team)
+                .on(team.name.eq("teamA"))
+                .fetch();
+
+        for (Tuple tuple : teamA1) {
+            System.out.println("tuple = " + tuple);
+        }
+    }
+
+
 
 }
