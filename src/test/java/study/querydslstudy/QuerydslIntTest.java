@@ -16,6 +16,7 @@ import org.springframework.expression.spel.ast.Projection;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Transactional;
 import study.querydslstudy.dto.MemberDto;
+import study.querydslstudy.dto.QMemberDto;
 import study.querydslstudy.entity.Member;
 import study.querydslstudy.entity.QMember;
 import study.querydslstudy.entity.Team;
@@ -135,6 +136,18 @@ public class QuerydslIntTest {
                 .fetch();
 
         System.out.println(fetch);
+    }
+
+    @Test
+    public void projectByDtoAnnotation() {
+        List<MemberDto> fetch = jpaQueryFactory
+                .select(new QMemberDto(member.username, member.age))
+                .from(member)
+                .fetch();
+
+        for (MemberDto memberDto : fetch) {
+            System.out.println("memberDto = " + memberDto);
+        }
     }
 
 }
