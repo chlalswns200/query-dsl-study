@@ -233,4 +233,20 @@ public class QuerydslIntTest {
                 .fetch();
     }
 
+    @Test
+    public void bulkUpdate() {
+        long updateCnt = jpaQueryFactory
+                .update(member)
+                .set(member.username, "비회원")
+                .where(member.age.goe(28))
+                .execute();
+
+        System.out.println("updateCnt = " + updateCnt);
+
+        List<Member> fetch = jpaQueryFactory
+                .selectFrom(member)
+                .fetch();
+    }
+
+
 }
