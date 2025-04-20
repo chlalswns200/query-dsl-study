@@ -1,18 +1,17 @@
 package study.querydslstudy;
 
+import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
-import com.querydsl.core.types.ExpressionUtils;
 import com.querydsl.core.types.Projections;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.expression.spel.ast.Projection;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Transactional;
 import study.querydslstudy.dto.MemberDto;
@@ -148,6 +147,90 @@ public class QuerydslIntTest {
         for (MemberDto memberDto : fetch) {
             System.out.println("memberDto = " + memberDto);
         }
+    }
+
+    @Test
+    public void dynamicQueryBooleanBuilder() {
+        String usernameParam = "member1";
+        Integer ageParam = 10;
+        List<MemberDto> memberDtos = searchMember1(usernameParam, ageParam);
+
+        Assertions.assertThat(memberDtos.size()).isEqualTo(1);
+
+        for (MemberDto memberDto : memberDtos) {
+            System.out.println("memberDto = " + memberDto);
+        }
+    }
+
+    public List<MemberDto> searchMember1(String usernameParam, Integer ageParam) {
+        BooleanBuilder builder = new BooleanBuilder();
+        if (usernameParam != null) {
+            builder.and(member.username.eq(usernameParam));
+        }
+        if (ageParam != null) {
+            builder.and(member.age.eq(ageParam));
+        }
+
+        return jpaQueryFactory
+                .select(new QMemberDto(member.username, member.age))
+                .from(member)
+                .where(builder)
+                .fetch();
+    }
+
+    @Test
+    public void dynamicQueryWhereParam() {
+//        String usernameParam = "member1";
+        String usernameParam = null;
+        Integer ageParam = 10;
+        List<MemberDto> memberDtos = searchMember2(usernameParam, ageParam);
+
+        Assertions.assertThat(memberDtos.size()).isEqualTo(1);
+
+        for (MemberDto memberDto : memberDtos) {
+            System.out.println("memberDto = " + memberDto);
+        }
+    }
+
+    private List<MemberDto> searchMember2(String usernameParam, Integer ageParam) {
+        return jpaQueryFactory
+                .select(Projections
+                        .constructor(MemberDto.class, member.username, member.age))
+                .from(member)
+                .where(usernameEq(usernameParam), ageEq(ageParam))
+                .fetch();
+    }
+
+    private BooleanExpression usernameEq(String usernameParam) {
+        return usernameParam != null ? member.username.eq(usernameParam) : null;
+    }
+
+    private BooleanExpression ageEq(Integer ageParam) {
+        return ageParam != null ? member.age.eq(ageParam) : null;
+    }
+
+    @Test
+    public void dynamicQueryMy() {
+//        String usernameParam = "member1";
+        String usernameParam = null;
+        Integer ageParam = 10;
+        List<MemberDto> memberDtos = searchMember3(usernameParam, ageParam);
+
+        Assertions.assertThat(memberDtos.size()).isEqualTo(1);
+
+        for (MemberDto memberDto : memberDtos) {
+            System.out.println("memberDto = " + memberDto);
+        }
+    }
+
+    private List<MemberDto> searchMember3(String usernameParam, Integer ageParam) {
+        return jpaQueryFactory
+                .select(Projections
+                        .constructor(MemberDto.class, member.username, member.age))
+                .from(member)
+                .where(member.username.eq(usernameParam)
+                        .and(member.age.eq(ageParam)))
+                .fetch();
     }
 
 }
