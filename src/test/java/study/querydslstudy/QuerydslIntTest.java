@@ -1,6 +1,9 @@
 package study.querydslstudy;
 
 import com.querydsl.core.Tuple;
+import com.querydsl.core.types.ExpressionUtils;
+import com.querydsl.core.types.Projections;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -9,6 +12,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.expression.spel.ast.Projection;
+import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Transactional;
 import study.querydslstudy.dto.MemberDto;
 import study.querydslstudy.entity.Member;
@@ -21,6 +26,7 @@ import static study.querydslstudy.entity.QMember.member;
 
 @SpringBootTest
 @Transactional
+@Rollback(value = false)
 public class QuerydslIntTest {
     @PersistenceContext
     EntityManager entityManager;
@@ -81,4 +87,54 @@ public class QuerydslIntTest {
                 .extracting("username")
                 .containsExactly("member1", "member2", "member3", "member4");
     }
+
+    @Test
+    public void projectDtoByQuerydsl1() {
+        List<MemberDto> fetch = jpaQueryFactory
+                .select(Projections.bean(MemberDto.class,
+                        member.username,
+                        member.age
+                ))
+                .from(member)
+                .fetch();
+
+        for (MemberDto memberDto : fetch) {
+            System.out.println("memberDto = " + memberDto);
+        }
+    }
+
+    @Test
+    public void projectDtoByQuerydsl2() {
+        List<MemberDto> fetch = jpaQueryFactory
+                .select(Projections.fields(MemberDto.class,
+                        member.username,
+                        member.age
+                ))
+                .from(member)
+                .fetch();
+
+        for (MemberDto memberDto : fetch) {
+            System.out.println("memberDto = " + memberDto);
+        }
+    }
+
+    @Test
+    public void projectDtoByQuerydsl3() {
+        QMember memberSub = new QMember("memberSub");
+        List<MemberDto> fetch = jpaQueryFactory
+                .select(Projections
+                        .constructor(MemberDto.class,
+                                member.username,
+                                member.age)
+                )
+                .from(member)
+                .where(member.age.eq(
+                        JPAExpressions.select(memberSub.age.max())
+                                .from(memberSub)
+                ))
+                .fetch();
+
+        System.out.println(fetch);
+    }
+
 }
