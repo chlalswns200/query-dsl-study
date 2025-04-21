@@ -1,0 +1,70 @@
+package study.querydslstudy.repository;
+
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+import study.querydslstudy.entity.Member;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest
+@Transactional
+class MemberJpaRepositoryTest {
+
+    @Autowired
+    EntityManager em;
+    @Autowired
+    MemberJpaRepository memberJpaRepository;
+
+    @BeforeEach
+    void setData() {
+
+        Member member1 = new Member("member1", 10);
+        memberJpaRepository.save(member1);
+
+        Member member2 = new Member("member2", 10);
+        memberJpaRepository.save(member2);
+
+        Member member3 = new Member("member3", 10);
+        memberJpaRepository.save(member3);
+
+        Member member4 = new Member("member4", 10);
+        memberJpaRepository.save(member4);
+    }
+
+    @Test
+    void findByUsername() {
+        String usernameParam = "member2";
+        List<Member> findUsers = memberJpaRepository.findByUsername(usernameParam);
+        assertThat(findUsers.size()).isEqualTo(1);
+
+        Member findMember = findUsers.get(0);
+        assertThat(findMember.getUsername()).isEqualTo(usernameParam);
+
+    }
+    @Test
+    void findAll() {
+        List<Member> all = memberJpaRepository.findAll();
+        assertThat(all).extracting("username")
+                .containsExactly("member1", "member2", "member3", "member4");
+    }
+
+    @Test
+    void findById() {
+        Member member = new Member("member5", 50);
+        memberJpaRepository.save(member);
+
+        Member findMember = memberJpaRepository.findById(member.getId()).get();
+        assertThat(findMember).isEqualTo(member);
+    }
+
+}
