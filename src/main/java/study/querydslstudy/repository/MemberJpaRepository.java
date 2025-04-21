@@ -1,15 +1,22 @@
 package study.querydslstudy.repository;
 
+import com.querydsl.core.BooleanBuilder;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
+import study.querydslstudy.dto.MemberSearchCond;
+import study.querydslstudy.dto.MemberTeamDto;
+import study.querydslstudy.dto.QMemberTeamDto;
 import study.querydslstudy.entity.Member;
 
 import java.util.List;
 import java.util.Optional;
 
 import static study.querydslstudy.entity.QMember.member;
+import static org.springframework.util.StringUtils.hasText;
+import static study.querydslstudy.entity.QTeam.team;
 
 @Repository
 public class MemberJpaRepository {
@@ -54,6 +61,33 @@ public class MemberJpaRepository {
         return queryFactory
                 .selectFrom(member)
                 .where(member.username.eq(username))
+                .fetch();
+    }
+
+    public List<MemberTeamDto> searchByBuilder(MemberSearchCond memberSearchCond) {
+        BooleanBuilder booleanBuilder = new BooleanBuilder();
+        if (hasText(memberSearchCond.getUsername())) {
+            booleanBuilder.and(member.username.eq(memberSearchCond.getUsername()));
+        }
+        if (hasText(memberSearchCond.getTeamName())) {
+            booleanBuilder.and(member.team.name.eq(memberSearchCond.getTeamName()));
+        }
+        if (memberSearchCond.getAgeGoe() != null) {
+            booleanBuilder.and(member.age.goe(memberSearchCond.getAgeGoe()));
+        }
+        if (memberSearchCond.getAgeLoe() != null) {
+            booleanBuilder.and(member.age.loe(memberSearchCond.getAgeLoe()));
+        }
+
+        return queryFactory
+                .select(new QMemberTeamDto(member.id
+                        , member.username
+                        , member.age
+                        , team.id
+                        , team.name))
+                .from(member)
+                .leftJoin(member.team, team)
+                .where(booleanBuilder)
                 .fetch();
     }
 

@@ -9,7 +9,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
+import study.querydslstudy.dto.MemberSearchCond;
+import study.querydslstudy.dto.MemberTeamDto;
 import study.querydslstudy.entity.Member;
+import study.querydslstudy.entity.Team;
 
 import java.util.List;
 
@@ -85,6 +88,22 @@ class MemberJpaRepositoryTest {
         Member member = findMember.get(0);
 
         assertThat(member.getUsername()).isEqualTo(username);
+    }
+
+    @Test
+    void findByBuilder() {
+        Team team2 = new Team("team2");
+        em.persist(team2);
+
+        Member member1 = new Member("member1", 10, team2);
+        memberJpaRepository.save(member1);
+
+        MemberSearchCond memberSearchCond = new MemberSearchCond("member1", "team2", 5, 15);
+
+        List<MemberTeamDto> memberTeamDtos = memberJpaRepository.searchByBuilder(memberSearchCond);
+        
+        assertThat(memberTeamDtos.size()).isEqualTo(1);
+        System.out.println("memberTeamDtos.get(0) = " + memberTeamDtos.get(0));
     }
 
 }
