@@ -67,4 +67,24 @@ class MemberJpaRepositoryTest {
         assertThat(findMember).isEqualTo(member);
     }
 
+    @Test
+    void findAll_QueryDsl() {
+        List<Member> findMembers = memberJpaRepository.findAll_QueryDsl();
+
+        assertThat(findMembers.size()).isEqualTo(4);
+        assertThat(findMembers).extracting("username")
+                .containsExactly("member1", "member2", "member3", "member4");
+    }
+
+    @Test
+    void findByUsername_QueryDsl() {
+        String username = "member2";
+        List<Member> findMember = memberJpaRepository.findByUsername_QueryDsl(username);
+
+        assertThat(findMember.size()).isEqualTo(1);
+        Member member = findMember.get(0);
+
+        assertThat(member.getUsername()).isEqualTo(username);
+    }
+
 }

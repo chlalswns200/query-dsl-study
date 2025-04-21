@@ -9,6 +9,8 @@ import study.querydslstudy.entity.Member;
 import java.util.List;
 import java.util.Optional;
 
+import static study.querydslstudy.entity.QMember.member;
+
 @Repository
 public class MemberJpaRepository {
 
@@ -40,6 +42,19 @@ public class MemberJpaRepository {
                 .setParameter("username", username)
                 .getResultList();
         return resultList;
+    }
+
+    public List<Member> findAll_QueryDsl() {
+        return queryFactory
+                .selectFrom(member)
+                .fetch();
+    }
+
+    public List<Member> findByUsername_QueryDsl(String username) {
+        return queryFactory
+                .selectFrom(member)
+                .where(member.username.eq(username))
+                .fetch();
     }
 
 }
