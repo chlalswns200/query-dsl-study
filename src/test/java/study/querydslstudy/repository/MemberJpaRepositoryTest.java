@@ -106,4 +106,27 @@ class MemberJpaRepositoryTest {
         System.out.println("memberTeamDtos.get(0) = " + memberTeamDtos.get(0));
     }
 
+    @Test
+    void findByWhere() {
+
+        Team team1 = new Team("team1");
+        Team team2 = new Team("team2");
+        em.persist(team1);
+        em.persist(team2);
+
+        Member member5 = new Member("member5", 20, team1);
+        Member member6 = new Member("member6", 30, team2);
+        Member member7 = new Member("member7", 40, team1);
+
+        em.persist(member5);
+        em.persist(member6);
+        em.persist(member7);
+
+        MemberSearchCond condition = new MemberSearchCond("member5", "team1", 10, 40);
+        List<MemberTeamDto> search = memberJpaRepository.search(condition);
+
+        assertThat(search).extracting("username")
+                .containsExactly("member5");
+    }
+
 }
