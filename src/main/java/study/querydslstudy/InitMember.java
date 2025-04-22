@@ -26,14 +26,14 @@ public class InitMember {
         EntityManager em;
         @Transactional
         public void init() {
-            Team teamA = new Team("teamA");
-            Team teamB = new Team("teamB");
-            em.persist(teamA);
-            em.persist(teamB);
-            for (int i = 0; i < 100; i++) {
-                Team selectedTeam = i % 2 == 0 ? teamA : teamB;
-                em.persist(new Member("member" + i, i, selectedTeam));
-            }
+//            Team teamA = new Team("teamA");
+//            Team teamB = new Team("teamB");
+//            em.persist(teamA);
+//            em.persist(teamB);
+//            for (int i = 0; i < 100; i++) {
+//                Team selectedTeam = i % 2 == 0 ? teamA : teamB;
+//                em.persist(new Member("member" + i, i, selectedTeam));
+//            }
         }
     }
 }
