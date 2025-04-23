@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 import study.querydslstudy.dto.MemberSearchCond;
 import study.querydslstudy.dto.MemberTeamDto;
 import study.querydslstudy.repository.MemberJpaRepository;
+import study.querydslstudy.repository.MemberRepository;
 
 import java.util.List;
 
@@ -14,10 +15,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MemberController {
 
+    private final MemberRepository memberRepository;
     private final MemberJpaRepository memberJpaRepository;
 
     @GetMapping("/v1/members")
     public List<MemberTeamDto> searchMemberV1(@RequestBody MemberSearchCond condition) {
-        return memberJpaRepository.search(condition);
+        return memberRepository.search(condition);
     }
 }
